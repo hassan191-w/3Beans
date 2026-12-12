@@ -20,9 +20,13 @@
 #include <cstring>
 
 #include "../core.h"
+#ifdef THREEBEANS_ANDROID
+#include "gpu_render_soft.h"
+#else
 #include "gpu_render_ogl.h"
 #include "gpu_render_soft.h"
 #include "gpu_shader_glsl.h"
+#endif
 
 const int16_t GpuRender::etc1Tables[][4] {
     { 2, 8, -2, -8 },
@@ -120,19 +124,23 @@ void Gpu::reset() {
 }
 
 void Gpu::createRender() {
-    // Initialize a new renderer of the current type
+#ifdef THREEBEANS_ANDROID
+    renderType = 0;
+    shaderType = 0;
+    gpuRender = new GpuRenderSoft(core);
+    gpuShader = new GpuShaderInterp(*gpuRender, shdInput);
+#else
     if (Settings::gpuRenderer == 1) (*contextFunc)();
     switch (renderType = Settings::gpuRenderer) {
         default: gpuRender = new GpuRenderSoft(core); break;
         case 1: gpuRender = new GpuRenderOgl(core); break;
     }
-
-    // Initialize a new shader of the current type
     switch (shaderType = (renderType == 1) ? Settings::gpuVtxShader : 0) {
         default: gpuShader = new GpuShaderInterp(*gpuRender, shdInput); break;
         case 1: gpuShader = new GpuShaderGlsl(*(GpuRenderOgl*)gpuRender, shdInput); break;
     }
     if (renderType == 1) (*contextFunc)();
+#endif
 }
 
 void Gpu::destroyRender() {
