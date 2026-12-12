@@ -11,10 +11,13 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.opengl.GLSurfaceView;
+import android.opengl.GLES30;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
 
 public final class MainActivity extends Activity {
     static { System.loadLibrary("threebeans_core"); }
@@ -174,9 +177,10 @@ public final class MainActivity extends Activity {
     }
 
     private final class ScreenRenderer implements GLSurfaceView.Renderer {
-        private int program, texture, position, texCoord, sampler;
-        private final FloatBufferData quad = new FloatBufferData();
+        private int program, texture, sampler;
         private final ByteBuffer pixels = ByteBuffer.allocateDirect(400 * 480 * 4);
+        private final FloatBuffer vertices = ByteBuffer.allocateDirect(16 * 4)
+            .order(ByteOrder.nativeOrder()).asFloatBuffer();
 
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl,
                 javax.microedition.khronos.egl.EGLConfig config) {
@@ -190,7 +194,20 @@ public final class MainActivity extends Activity {
             int[] ok = new int[1]; GLES30.glGetProgramiv(program, GLES30.GL_LINK_STATUS, ok, 0);
             if (ok[0] == 0) { status.post(() -> status.setText("GLES shader link failed.")); return; }
             texture = makeTexture();
+            vertices.put(new float[] {
+                -1f, -1f, 0f, 1f,
+                 1f, -1f, 1f, 1f,
+                -1f,  1f, 0f, 0f,
+                 1f,  1f, 1f, 0f
+            });
+            vertices.position(0);
             GLES30.glUseProgram(program);
+            GLES30.glEnableVertexAttribArray(0);
+            GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 16, vertices);
+            vertices.position(2);
+            GLES30.glEnableVertexAttribArray(1);
+            GLES30.glVertexAttribPointer(1, 2, GLES30.GL_FLOAT, false, 16, vertices);
+            vertices.position(0);
             sampler = GLES30.glGetUniformLocation(program, "imageTex");
             GLES30.glUniform1i(sampler, 0);
             GLES30.glClearColor(0.02f, 0.03f, 0.05f, 1f);
@@ -235,5 +252,4 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static final class FloatBufferData {}
 }
