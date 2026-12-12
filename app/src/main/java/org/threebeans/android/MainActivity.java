@@ -185,7 +185,7 @@ public final class MainActivity extends Activity {
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl,
                 javax.microedition.khronos.egl.EGLConfig config) {
             String vs = "#version 300 es\nlayout(location=0) in vec2 p; layout(location=1) in vec2 t; out vec2 uv; void main(){uv=t;gl_Position=vec4(p,0.0,1.0);}";
-            String fs = "#version 300 es\\nprecision mediump float; in vec2 uv; uniform sampler2D imageTex; out vec4 color; void main(){color=texture(imageTex,uv);}";
+            String fs = "#version 300 es\nprecision mediump float; in vec2 uv; uniform sampler2D imageTex; out vec4 color; void main(){color=texture(imageTex,uv);}";
             int v = shader(GLES30.GL_VERTEX_SHADER, vs);
             int f = shader(GLES30.GL_FRAGMENT_SHADER, fs);
             program = GLES30.glCreateProgram();
