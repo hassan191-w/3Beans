@@ -160,6 +160,7 @@ public final class MainActivity extends Activity {
         GameSurface() {
             super(MainActivity.this);
             setEGLContextClientVersion(3);
+            setPreserveEGLContextOnPause(true);
             setRenderer(new ScreenRenderer());
             setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
             setOnTouchListener((v, event) -> {
@@ -177,7 +178,7 @@ public final class MainActivity extends Activity {
     }
 
     private final class ScreenRenderer implements GLSurfaceView.Renderer {
-        private int program, texture, sampler;
+        private int program, texture, sampler, vertexBuffer;
         private final ByteBuffer pixels = ByteBuffer.allocateDirect(400 * 480 * 4);
         private final FloatBuffer vertices = ByteBuffer.allocateDirect(16 * 4)
             .order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -201,13 +202,17 @@ public final class MainActivity extends Activity {
                  1f,  1f, 1f, 0f
             });
             vertices.position(0);
+            int[] buffers = new int[1];
+            GLES30.glGenBuffers(1, buffers, 0);
+            vertexBuffer = buffers[0];
+            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vertexBuffer);
+            GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, 16 * 4, vertices, GLES30.GL_STATIC_DRAW);
             GLES30.glUseProgram(program);
             GLES30.glEnableVertexAttribArray(0);
-            GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 16, vertices);
-            vertices.position(2);
+            GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 16, 0);
             GLES30.glEnableVertexAttribArray(1);
-            GLES30.glVertexAttribPointer(1, 2, GLES30.GL_FLOAT, false, 16, vertices);
-            vertices.position(0);
+            GLES30.glVertexAttribPointer(1, 2, GLES30.GL_FLOAT, false, 16, 8);
+            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, 0);
             sampler = GLES30.glGetUniformLocation(program, "imageTex");
             GLES30.glUniform1i(sampler, 0);
             GLES30.glClearColor(0.02f, 0.03f, 0.05f, 1f);
