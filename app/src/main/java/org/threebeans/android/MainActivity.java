@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -124,6 +125,37 @@ public final class MainActivity extends Activity {
             int count;
             while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
         }
+    }
+
+
+    private int mapKey(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_BUTTON_A: return 0;
+            case KeyEvent.KEYCODE_BUTTON_B: return 1;
+            case KeyEvent.KEYCODE_BUTTON_SELECT: return 2;
+            case KeyEvent.KEYCODE_BUTTON_START: return 3;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return 4;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return 5;
+            case KeyEvent.KEYCODE_DPAD_UP: return 6;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return 7;
+            case KeyEvent.KEYCODE_BUTTON_R1: return 8;
+            case KeyEvent.KEYCODE_BUTTON_L1: return 9;
+            case KeyEvent.KEYCODE_BUTTON_X: return 10;
+            case KeyEvent.KEYCODE_BUTTON_Y: return 11;
+            default: return -1;
+        }
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        int key = mapKey(keyCode);
+        if (started && key >= 0) { nativeKey(key, true); return true; }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override public boolean onKeyUp(int keyCode, KeyEvent event) {
+        int key = mapKey(keyCode);
+        if (started && key >= 0) { nativeKey(key, false); return true; }
+        return super.onKeyUp(keyCode, event);
     }
 
     private void startCore() {
