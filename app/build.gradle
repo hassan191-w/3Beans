@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'org.threebeans.android'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.threebeans.android'
+        minSdk 26
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0'
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild {
+            cmake { cppFlags '-std=c++11 -fexceptions -frtti' }
+        }
+    }
+    externalNativeBuild {
+        cmake { path '../../CMakeLists.txt'; version '3.22.1' }
+    }
+}
